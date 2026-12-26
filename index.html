@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kroma · Gelo com sabor</title>
+<meta name="claude:search" content="Site de apresentação da Kroma, uma marca de gelo com sabor para bebidas, em cinco sabores e dois formatos. A página desce como um arco-íris de cores por sabor, com divisórias a derreter e animações de scroll em que o gelo sai da saqueta e cai num copo. Parecido com sites de marcas de bebidas como landing pages de refrigerantes.">
+<meta name="description" content="Kroma — gelo com sabor para bebidas. Cinco sabores, dois formatos, feito em Barcelos.">
+<meta name="theme-color" content="#4A1D4F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 00 · Navegação -->
+<header class="nav" id="nav">
+  <a href="#topo" class="nav-logo" aria-label="Kroma, início"><span class="wordmark"></span></a>
+  <nav class="nav-links" id="menu">
+    <a href="#sabores">Sabores</a>
+    <a href="#formatos">Formatos</a>
+    <a href="#sobre">Sobre nós</a>
+    <a href="#contactos">Contactos</a>
+  </nav>
+  <a href="#contactos" class="btn btn-cream nav-cta">Encomendar</a>
+  <button class="nav-burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main id="topo">
+
+<!-- 01 · Hero -->
+<section class="hero" data-bg="#F5841F">
+  <div class="hero-photo"><img src="assets/img/hero-gelo.webp" alt="Barra de gelo Kroma de maracujá, laranja a roxo, ao lado de maracujás abertos" fetchpriority="high"></div>
+  <div class="hero-text">
+    <p class="script">sabor que se adapta a ti</p>
+    <h1 class="hero-title" aria-label="Gelo com sabor"><span>GELO</span> <span>COM</span> <span>SABOR</span></h1>
+  </div>
+  <div class="hero-actions">
+    <a href="#sabores" class="btn btn-purple">Ver os sabores</a>
+    <a href="#contactos" class="btn btn-cream">Encomendar</a>
+  </div>
+  <a href="#formatos" class="hero-scroll" aria-label="Descer"><span></span></a>
+</section>
+
+<!-- 02 · Dois formatos -->
+<section class="formatos" id="formatos" data-bg="#F5841F">
+  <div class="head">
+    <p class="script">dois formatos, o mesmo sabor</p>
+    <h2>GELO GRANDE OU CUBOS</h2>
+    <svg class="wave" viewBox="0 0 160 12" aria-hidden="true"><path d="M2 6c10-8 16 8 26 0s16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  </div>
+  <div class="fmt-row">
+    <article class="fmt-card" id="fmt-grande">
+      <div class="fmt-visual">
+        <img class="fmt-sachet" src="assets/img/saqueta-maracuja.webp" alt="Saqueta Kroma de maracujá" loading="lazy">
+        <div class="ice-bar fmt-bar" style="--ice:#F7931E" aria-hidden="true"></div>
+      </div>
+      <div class="fmt-info">
+        <p class="tag">Formato 1</p>
+        <h3>GELO GRANDE</h3>
+        <p>Uma barra de gelo com sabor, na saqueta Kroma de 180 g. Abre, deita no copo e serve.</p>
+      </div>
+    </article>
+    <article class="fmt-card" id="fmt-cubos">
+      <div class="fmt-visual cubes" id="cubes"></div>
+      <div class="fmt-info">
+        <p class="tag">Formato 2</p>
+        <h3>CUBOS</h3>
+        <p>Os mesmos sabores em cubos pequenos, para juntar a qualquer bebida.</p>
+      </div>
+    </article>
+  </div>
+  <p class="lead center">A Kroma tem dois formatos: o gelo grande, na saqueta, e os cubos. Os dois com o mesmo sabor e a mesma cor. Escolhe o que dá mais jeito.</p>
+</section>
+
+<!-- 03 · A família Kroma -->
+<section class="familia" id="sabores" data-bg="#4A1D4F">
+  <div class="drip" data-c="#F5841F" data-seed="3"></div>
+  <div class="head">
+    <p class="script">cinco cores, cinco sabores</p>
+    <h2>A FAMÍLIA KROMA</h2>
+  </div>
+  <div class="fam-grid" id="famGrid"></div>
+</section>
+
+<!-- faixa -->
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+<!-- 04 · Da embalagem ao copo -->
+<section class="pour" id="copo" data-bg="#2E0F35">
+  <div class="drip" data-c="#4A1D4F" data-seed="7"></div>
+  <div class="pour-pin" id="pourPin">
+    <div class="pour-stage" id="stage" aria-hidden="true">
+      <div class="glass-back"><svg viewBox="0 0 240 300"><path d="M8 2h224l-18 284q-1 12-13 12H39q-12 0-13-12Z" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.55)" stroke-width="3"/></svg></div>
+      <div class="ice-bar pour-bar" id="pourBar"></div>
+      <div class="glass-front">
+        <svg viewBox="0 0 240 300">
+          <defs><clipPath id="gclip"><path d="M8 2h224l-18 284q-1 12-13 12H39q-12 0-13-12Z"/></clipPath></defs>
+          <g clip-path="url(#gclip)"><rect id="liquid" x="0" y="300" width="240" height="300" style="fill:var(--ice)" opacity=".72"/></g>
+          <path d="M8 2h224l-18 284q-1 12-13 12H39q-12 0-13-12Z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3"/>
+          <path d="M30 22l14 250" stroke="rgba(255,255,255,.55)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M206 30l-6 110" stroke="rgba(255,255,255,.3)" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="splash" id="splash"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sachet" id="sachet">
+        <img class="s-body" src="assets/img/saqueta-maracuja.webp" alt="">
+        <img class="s-top" src="assets/img/saqueta-maracuja.webp" alt="">
+      </div>
+    </div>
+    <div class="pour-copy">
+      <p class="script">da embalagem para o copo</p>
+      <h2>ABRE. <br>DEITA. <br>SERVE.</h2>
+      <ol class="steps" id="steps">
+        <li><b>1</b>Abre a embalagem</li>
+        <li><b>2</b>O gelo desliza</li>
+        <li><b>3</b>Cai no copo</li>
+        <li><b>4</b>Pronto a servir</li>
+      </ol>
+      <div class="chips" id="chips" role="group" aria-label="Escolhe o sabor"></div>
+    </div>
+  </div>
+  <div class="lineup">
+    <h3>OS 5 SABORES, PRONTOS A SERVIR</h3>
+    <div class="lineup-row" id="lineup"></div>
+  </div>
+</section>
+
+<!-- 05 · Benefícios -->
+<section class="beneficios" data-bg="#E4222E">
+  <div class="drip" data-c="#2E0F35" data-seed="11"></div>
+  <div class="head">
+    <p class="script">mais do que gelo</p>
+    <h2>EM CADA EMBALAGEM</h2>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="num" data-to="15">0</span><span class="pct">%</span><h3>MAGNÉSIO</h3></div>
+    <div class="stat"><span class="num" data-to="15">0</span><span class="pct">%</span><h3>VITAMINA C</h3></div>
+    <div class="stat"><span class="num" data-to="15">0</span><span class="pct">%</span><h3>VITAMINA B6</h3></div>
+    <div class="stat"><span class="num plus">+</span><h3>ELETRÓLITOS</h3></div>
+  </div>
+  <p class="note center">Valores de referência por embalagem de 180 g. Baixo valor energético: 26 kcal por embalagem.</p>
+  <div class="float-cubes" id="floatCubes" aria-hidden="true"></div>
+</section>
+
+<!-- 06 · Sobre nós -->
+<section class="sobre" id="sobre" data-bg="#F6D20F">
+  <div class="drip" data-c="#E4222E" data-seed="5"></div>
+  <div class="sobre-grid">
+    <div class="sobre-art">
+      <span class="cham-line"></span>
+      <img class="sobre-fruit f1" src="assets/img/fruta-limao.webp" alt="" loading="lazy">
+      <img class="sobre-fruit f2" src="assets/img/fruta-morango.webp" alt="" loading="lazy">
+    </div>
+    <div class="sobre-copy">
+      <p class="script">feito em Barcelos</p>
+      <h2>SABOR QUE SE<br>ADAPTA A TI</h2>
+      <p class="lead">A Kroma nasceu em Barcelos com uma ideia simples: gelo que não só arrefece, mas também dá cor e sabor à tua bebida. Cinco sabores, dois formatos, Indústria Portuguesa.</p>
+      <div class="badge">
+        <h3>TU DESFRUTAS, NÓS AJUDAMOS</h3>
+        <p>1% dos lucros vai para causas solidárias.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · Para o teu negócio -->
+<section class="negocio" data-bg="#7CC242">
+  <div class="drip" data-c="#F6D20F" data-seed="9"></div>
+  <div class="neg-grid">
+    <div class="neg-copy">
+      <p class="script">para cafés, bares e eventos</p>
+      <h2>KROMA NO TEU<br>NEGÓCIO</h2>
+      <p class="lead">Dá aos teus clientes bebidas com cor e sabor sem trabalho extra: basta juntar o gelo.</p>
+      <ul class="checks">
+        <li>Sem cortar fruta nem preparar xaropes</li>
+        <li>Cinco sabores para variar a carta</li>
+        <li>Dois formatos: gelo grande e cubos</li>
+      </ul>
+      <a class="btn btn-purple" href="https://wa.me/351922035793?text=Ol%C3%A1!%20Quero%20revender%20Kroma." target="_blank" rel="noopener">Quero revender</a>
+    </div>
+    <div class="neg-art">
+      <img src="assets/img/copo-maca.webp" alt="Copo com cubos Kroma de maçã e uma barra de gelo verde ao lado" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 08 · Perguntas frequentes -->
+<section class="faq" data-bg="#4A1D4F">
+  <div class="drip" data-c="#7CC242" data-seed="2"></div>
+  <div class="head">
+    <p class="script">tens dúvidas?</p>
+    <h2>PERGUNTAS FREQUENTES</h2>
+  </div>
+  <div class="faq-list">
+    <details open><summary>O QUE É A KROMA?</summary><p>Gelo com sabor para bebidas, com magnésio, vitamina C, vitamina B6 e eletrólitos. É feito em Barcelos e existe em cinco sabores: maracujá, morango, limão, maçã e água de coco.</p></details>
+    <details><summary>POSSO COMER O GELO DIRETAMENTE?</summary><p>Não. A Kroma foi desenvolvida para ser usada em bebidas: não deve ser consumida diretamente nem mastigada.</p></details>
+    <details><summary>COMO DEVO CONSERVAR?</summary><p>Conserva a −8 °C ou a uma temperatura inferior. Depois de descongelado, não voltes a congelar, e consome logo após abrir a embalagem.</p></details>
+    <details><summary>QUE FORMATOS EXISTEM?</summary><p>Dois: o gelo grande, uma barra na saqueta Kroma de 180 g, e os cubos. Os dois têm o mesmo sabor e a mesma cor.</p></details>
+    <details><summary>ONDE POSSO COMPRAR?</summary><p>Por agora, encomenda diretamente pelo WhatsApp ou pelo Instagram. Se tens um café, bar ou evento, fala connosco para revenda.</p></details>
+  </div>
+</section>
+
+<!-- 09 · Contactos -->
+<section class="contactos" id="contactos" data-bg="#8CCBF0">
+  <div class="drip" data-c="#4A1D4F" data-seed="13"></div>
+  <div class="head">
+    <p class="script">para o teu bar, café ou evento</p>
+    <h2>ENCOMENDA KROMA</h2>
+  </div>
+  <div class="ct-grid">
+    <a class="ct" href="https://instagram.com/kroma.ice" target="_blank" rel="noopener"><h3>INSTAGRAM</h3><p>@kroma.ice</p></a>
+    <a class="ct" href="https://wa.me/351922035793" target="_blank" rel="noopener"><h3>WHATSAPP</h3><p>+351 922 035 793</p></a>
+    <a class="ct" href="mailto:kromagelo@gmail.com"><h3>E-MAIL</h3><p>kromagelo@gmail.com</p></a>
+    <div class="ct"><h3>MORADA</h3><p>Travessa Entre Muros, nº 14 · Barcelos</p></div>
+  </div>
+  <div class="center"><a class="btn btn-purple btn-big" href="https://wa.me/351922035793?text=Ol%C3%A1!%20Quero%20encomendar%20Kroma." target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+</section>
+
+</main>
+
+<!-- 10 · Rodapé -->
+<footer class="footer" data-bg="#4A1D4F">
+  <div class="drip" data-c="#8CCBF0" data-seed="4"></div>
+  <div class="foot-top">
+    <span class="cham-line small"></span>
+    <span class="wordmark big"></span>
+    <p class="script">sabor que se adapta a ti</p>
+  </div>
+  <nav class="foot-links"><a href="#sabores">Sabores</a><a href="#formatos">Formatos</a><a href="#sobre">Sobre nós</a><a href="#contactos">Contactos</a></nav>
+  <p class="foot-legal">© 2026 Kroma · Ivo Ferreira Pimenta – ENI · Barcelos · Indústria Portuguesa</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
