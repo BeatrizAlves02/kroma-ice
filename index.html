@@ -110,7 +110,31 @@
   </div>
 </section>
 
-<!-- 05 · Composição -->
+<!-- 05 · O tempo no copo (simulador) -->
+<section class="sim" id="tempo">
+  <figure class="sim-stage" id="simStage">
+    <img class="sim-base" id="simBase" src="assets/img/copo-maracuja.webp" alt="Copo com gelo Kroma de maracujá" loading="lazy">
+    <img class="sim-water" id="simWater" src="assets/img/tempo-maracuja-0.webp" alt="" aria-hidden="true" loading="lazy">
+    <figcaption class="sim-time"><span id="simMin">0</span> min</figcaption>
+  </figure>
+  <div class="sim-copy">
+    <p class="eyebrow">O tempo no copo</p>
+    <h2 class="reveal">O gelo comum acaba em água.<br><em>Este acaba em fruta.</em></h2>
+    <p class="sim-lead reveal">Escolhe um sabor e faz o tempo passar: à medida que o gelo derrete, a bebida ganha cor e sabor.</p>
+    <p class="label">Sabor</p>
+    <div class="flavours" id="simFlavours" role="group" aria-label="Sabor do simulador"></div>
+    <label class="label" for="simRange">Tempo no copo</label>
+    <div class="range-row">
+      <input type="range" id="simRange" min="0" max="20" step="1" value="0">
+      <div class="ticks" aria-hidden="true"><span>0 min</span><span>10 min</span><span>20 min</span></div>
+    </div>
+    <p class="sim-status" id="simStatus" aria-live="polite"></p>
+    <button type="button" class="btn" id="simPlay">Ver derreter</button>
+    <p class="sim-note">Simulação ilustrativa. O tempo real depende da bebida e da temperatura.</p>
+  </div>
+</section>
+
+<!-- 06 · Composição -->
 <section class="comp">
   <div class="comp-head">
     <p class="eyebrow">Em cada saqueta</p>
@@ -125,7 +149,7 @@
   <p class="comp-note">Valores de referência por saqueta de 180 g · 26 kcal por saqueta.</p>
 </section>
 
-<!-- 06 · Sobre nós -->
+<!-- 07 · Sobre nós -->
 <section class="sobre" id="sobre">
   <div class="sobre-mark img-reveal" aria-hidden="true"><span class="cham-line"></span></div>
   <div class="sobre-copy">
@@ -136,7 +160,7 @@
   </div>
 </section>
 
-<!-- 07 · Negócio -->
+<!-- 08 · Negócio -->
 <section class="negocio">
   <div class="neg-copy">
     <p class="eyebrow">Para cafés, bares e eventos</p>

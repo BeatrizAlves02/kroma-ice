@@ -76,6 +76,54 @@
   }
   $('#flavours').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFlavor(b.dataset.id); });
 
+  /* ---------- o tempo no copo (simulador) ----------
+     Por agora: tempo-<sabor>-0.webp é a mesma foto com o líquido sem cor;
+     o slider faz a transição até à foto original (20 min).
+     Quando houver fotos reais aos 0, 10 e 20 min, basta pô-las em
+     assets/img/tempo-<sabor>-0.webp / -10 / -20 e mudar FOTOS_REAIS para true. */
+  const FOTOS_REAIS = false;
+  const FRASES = [
+    [0, 'Acabou de entrar no copo: a bebida ainda está quase transparente.'],
+    [5, 'O gelo começa a soltar cor. O primeiro gole já sabe a fruta.'],
+    [10, 'A meio caminho: mais cor, mais aroma, mais sabor.'],
+    [15, 'O sabor está cada vez mais intenso.'],
+    [20, 'Quase sem gelo, e no ponto mais intenso de sabor.'],
+  ];
+  const sim = { id: 'maracuja', t: 0 };
+  const range = $('#simRange'), water = $('#simWater'), base = $('#simBase');
+  $('#simFlavours').innerHTML = SABORES.map((s, i) =>
+    `<button type="button" data-id="${s.id}" aria-pressed="${i === 0}">${s.nome}</button>`).join('');
+  function drawSim() {
+    const s = SABORES.find(f => f.id === sim.id), t = sim.t;
+    if (FOTOS_REAIS) {
+      const f = t < 5 ? 0 : t < 15 ? 10 : 20;
+      base.src = `${IMG}tempo-${s.id}-${f}.webp`; water.style.opacity = 0;
+    } else {
+      base.src = `${IMG}copo-${s.id}.webp`;
+      water.src = `${IMG}tempo-${s.id}-0.webp`;   // mesma foto, com o líquido ainda sem cor
+      water.style.opacity = 1 - t / 20;
+    }
+    base.alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}, ${t} minutos depois`;
+    $('#simMin').textContent = t;
+    $('#simStatus').textContent = [...FRASES].reverse().find(([m]) => t >= m)[1];
+    range.setAttribute('aria-valuetext', `${t} minutos`);
+    $$('#simFlavours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+  }
+  range.addEventListener('input', () => { stopPlay(); sim.t = +range.value; drawSim(); });
+  $('#simFlavours').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sim.id = b.dataset.id; drawSim(); } });
+  let timer = null;
+  function stopPlay() { clearInterval(timer); timer = null; $('#simPlay').textContent = 'Ver derreter'; }
+  $('#simPlay').addEventListener('click', () => {
+    if (timer) return stopPlay();
+    if (sim.t >= 20) sim.t = 0;
+    $('#simPlay').textContent = 'Pausar';
+    timer = setInterval(() => {
+      sim.t = Math.min(20, sim.t + 1); range.value = sim.t; drawSim();
+      if (sim.t >= 20) stopPlay();
+    }, 220);
+  });
+  drawSim();
+
   /* ---------- animações ---------- */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (window.gsap && window.ScrollTrigger && !reduce) {
