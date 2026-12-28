@@ -21,7 +21,6 @@
 
   /* ---------- conteúdo gerado ---------- */
   const chip = (s, i) => `<button type="button" data-id="${s.id}" style="--sw:${s.c}" aria-pressed="${i === 0}"><i></i>${s.nome}<span class="t"></span></button>`;
-  $('#heroPicker').innerHTML = SABORES.map(chip).join('');
   $$('[data-picker]').forEach(el => el.innerHTML = SABORES.map(chip).join(''));
   $('#famCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="Camaleão Kroma com ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
 
@@ -47,6 +46,10 @@
   $('#famNames').innerHTML = SABORES.map((s, i) => `<button type="button" data-id="${s.id}" class="${i ? '' : 'on'}">${s.nome}</button>`).join('') +
     `<p class="fam-desc" id="famDesc">${SABORES[0].desc}</p>`;
 
+  const FAIXA = ['Gelo com sabor', 'Cinco sabores', 'Dois formatos', 'Feito em Barcelos', 'Magnésio, vitaminas e eletrólitos', 'Sabor que se adapta a ti'];
+  const faixa = FAIXA.map(t => `<span>${t}</span>`).join('');
+  $('#ticker').innerHTML = faixa + faixa + faixa + faixa;
+
   /* ---------- o camaleão: trocar o sabor muda o site inteiro ---------- */
   function setTheme(id) {
     if (!byId(id)) return;
@@ -63,11 +66,20 @@
     $('#famDesc').textContent = s.desc;
     $('#famIdx').textContent = String(SABORES.indexOf(s) + 1).padStart(2, '0');
     $('#famBar').style.width = `${(SABORES.indexOf(s) + 1) * 20}%`;
-    $$('#heroPicker button, [data-picker] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+    $$('[data-picker] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
     swapImgs(id);
     $('#pourImg').alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}`;
+    $('.tiles').style.setProperty('--hue-f', HUE[id]);
     drawSim();
   }
+  // a foto real das barras é de maçã (verde); para os outros sabores muda-se o tom
+  const HUE = {
+    maca: 'none',
+    maracuja: 'hue-rotate(-68deg) saturate(1.15)',
+    morango: 'hue-rotate(-100deg) saturate(1.35) brightness(.95)',
+    limao: 'hue-rotate(-38deg) saturate(1.1) brightness(1.05)',
+    coco: 'saturate(.12) brightness(1.12) hue-rotate(110deg)',
+  };
 
   /* ---------- início: o camaleão vai mudando sozinho ---------- */
   const AUTO = 3800;
@@ -81,21 +93,15 @@
     progress();
     auto = setInterval(tick, AUTO);
   }
-  function stopAuto() { clearInterval(auto); auto = null; $$('#heroPicker .t').forEach(t => { t.style.transition = 'none'; t.style.width = 0; }); }
-  function progress() {
-    $$('#heroPicker .t').forEach(t => { t.style.transition = 'none'; t.style.width = 0; });
-    const t = $(`#heroPicker button[data-id="${current}"] .t`);
-    if (!t) return;
-    t.offsetWidth; // reinicia a transição
-    t.style.transition = `width ${AUTO}ms linear`; t.style.width = '100%';
-  }
+  function stopAuto() { clearInterval(auto); auto = null; }
+  function progress() {}
   new IntersectionObserver(([e]) => e.isIntersecting ? startAuto() : stopAuto(), { threshold: .4 }).observe($('#hero'));
 
   // qualquer botão de sabor (início, copo, simulador) muda o tema
   document.addEventListener('click', e => {
-    const b = e.target.closest('#heroPicker button, [data-picker] button');
+    const b = e.target.closest('[data-picker] button');
     if (!b) return;
-    if (b.closest('#heroPicker')) { userPicked = true; stopAuto(); }
+    userPicked = true; stopAuto();
     setTheme(b.dataset.id);
   });
 
@@ -164,10 +170,10 @@
     // início
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from('.hero-title .l>span', { yPercent: 110, duration: 1.4, stagger: .14 }, .1)
-      .from('.hero-copy .eyebrow, .hero-sub, .hero-actions', { y: 24, opacity: 0, duration: 1.2, stagger: .08 }, .4)
+      .from('.hero-copy .eyebrow', { y: 24, opacity: 0, duration: 1.2 }, .4)
       .from('.hero-mark', { clipPath: 'inset(0 100% 0 0)', duration: 2.2, ease: 'power2.inOut' }, .2)
       .from('.hero-name', { opacity: 0, scale: 1.2, duration: 2 }, .3)
-      .from('#heroPicker button', { y: 20, opacity: 0, stagger: .06, duration: .8 }, .8);
+;
     gsap.to('.hero-mark', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-name', { xPercent: -14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     // o camaleão segue o rato
