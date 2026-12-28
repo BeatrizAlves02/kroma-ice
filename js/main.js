@@ -23,9 +23,27 @@
   const chip = (s, i) => `<button type="button" data-id="${s.id}" style="--sw:${s.c}" aria-pressed="${i === 0}"><i></i>${s.nome}<span class="t"></span></button>`;
   $('#heroPicker').innerHTML = SABORES.map(chip).join('');
   $$('[data-picker]').forEach(el => el.innerHTML = SABORES.map(chip).join(''));
-  $('#heroCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="Camaleão Kroma cromado com ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('');
-  $('#famCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
-  $('#famPack').innerHTML = SABORES.map((s, i) => `<img src="${IMG}saqueta-${s.id}.webp" alt="Saqueta Kroma de ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
+  $('#famCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="Camaleão Kroma com ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
+
+  /* ---------- fotos que acompanham o sabor ----------
+     Cada <img data-src="tipo"> mostra assets/img/<tipo>-<sabor>.webp.
+     Se a foto ainda não existir: barra e cubo ficam escondidos,
+     cubos usa a imagem da fruta com o cubo. */
+  const FALLBACK = { cubos: 'fruta' };
+  function bindImg(img) {
+    img.addEventListener('error', () => {
+      const k = img.dataset.src, alt = FALLBACK[k];
+      if (alt && !img.dataset.fb) { img.dataset.fb = 1; img.src = `${IMG}${alt}-${current}.webp`; return; }
+      img.style.visibility = 'hidden';
+      img.closest('.tile')?.classList.remove('has-hov');
+    });
+    img.addEventListener('load', () => {
+      img.style.visibility = '';
+      if (img.classList.contains('hov')) img.closest('.tile')?.classList.add('has-hov');
+    });
+  }
+  $$('img[data-src]').forEach(bindImg);
+  const swapImgs = id => $$('img[data-src]').forEach(img => { delete img.dataset.fb; img.src = `${IMG}${img.dataset.src}-${id}.webp`; });
   $('#famNames').innerHTML = SABORES.map((s, i) => `<button type="button" data-id="${s.id}" class="${i ? '' : 'on'}">${s.nome}</button>`).join('') +
     `<p class="fam-desc" id="famDesc">${SABORES[0].desc}</p>`;
 
@@ -40,14 +58,13 @@
     root.style.setProperty('--on', s.on);
     $('meta[name=theme-color]').setAttribute('content', s.c);
     $('#heroName').textContent = s.nome;
-    $$('#heroCham img, #famCham img, #famPack img').forEach(img => img.classList.toggle('on', img.dataset.id === id));
+    $$('#famCham img').forEach(img => img.classList.toggle('on', img.dataset.id === id));
     $$('#famNames button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
     $('#famDesc').textContent = s.desc;
     $('#famIdx').textContent = String(SABORES.indexOf(s) + 1).padStart(2, '0');
     $('#famBar').style.width = `${(SABORES.indexOf(s) + 1) * 20}%`;
     $$('#heroPicker button, [data-picker] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
-    $$('#sachet img').forEach(img => img.src = `${IMG}saqueta-${id}.webp`);
-    $('#pourImg').src = `${IMG}copo-${id}.webp`;
+    swapImgs(id);
     $('#pourImg').alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}`;
     drawSim();
   }
@@ -87,11 +104,13 @@
   burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.classList.toggle('open')));
   $$('#menu a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); }));
   const colored = [$('#hero'), $('#sabores')];
+  const under = el => { const r = el.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; };
   let lastY = 0;
   function onScroll() {
     const y = scrollY;
-    const over = colored.some(el => { const r = el.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    const over = colored.some(under);
     nav.classList.toggle('solid', !over || nav.classList.contains('open'));
+    nav.classList.toggle('dark', under($('#hero')) && !nav.classList.contains('open'));
     nav.classList.toggle('hide', y > lastY && y > 500 && !nav.classList.contains('open'));
     lastY = y;
   }
@@ -147,13 +166,13 @@
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from('.hero-title .l>span', { yPercent: 110, duration: 1.4, stagger: .14 }, .1)
       .from('.hero-copy .eyebrow, .hero-sub, .hero-actions', { y: 24, opacity: 0, duration: 1.2, stagger: .08 }, .4)
-      .from('.hero-cham', { scale: .7, rotate: -10, opacity: 0, duration: 1.8 }, .2)
+      .from('.hero-mark', { clipPath: 'inset(0 100% 0 0)', duration: 2.2, ease: 'power2.inOut' }, .2)
       .from('.hero-name', { opacity: 0, scale: 1.2, duration: 2 }, .3)
       .from('#heroPicker button', { y: 20, opacity: 0, stagger: .06, duration: .8 }, .8);
-    gsap.to('.hero-cham', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-mark', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-name', { xPercent: -14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
     // o camaleão segue o rato
-    const cham = $('#heroCham');
+    const cham = $('#heroMark');
     $('#hero').addEventListener('pointermove', e => {
       const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
       gsap.to(cham, { x: x * 30, y: y * 20, rotate: x * 4, duration: 1.2, ease: 'power3.out' });
@@ -189,15 +208,28 @@
     const steps = $$('#steps li');
     const show = p => { const n = p < .25 ? 0 : p < .5 ? 1 : p < .72 ? 2 : 3; steps.forEach((li, i) => li.classList.toggle('on', i <= n)); };
     show(0);
+    // a saqueta é apertada de cima para baixo, a abertura fácil de baixo abre e o gelo desce
+    const squeeze = (y, d) => [
+      { scaleX: .9, scaleY: 1.015, duration: d * .45, ease: 'power2.out' },
+      { scaleX: 1, scaleY: 1, duration: d * .55, ease: 'power2.inOut' }];
     gsap.timeline({
       defaults: { ease: 'power2.inOut' },
-      scrollTrigger: { trigger: '#pourPin', start: 'top top', end: '+=220%', scrub: 1, pin: true, anticipatePin: 1, onUpdate: st => show(st.progress) }
+      scrollTrigger: { trigger: '#pourPin', start: 'top top', end: '+=240%', scrub: 1, pin: true, anticipatePin: 1, onUpdate: st => show(st.progress) }
     })
-      .from('#sachet', { yPercent: 40, opacity: 0, rotate: -8, duration: 1.5, ease: 'power3.out' })
-      .to('.s-top', { yPercent: -10, xPercent: 24, rotate: 24, opacity: 0, duration: 1.2 }, 1.6)
-      .to('#sachet', { rotate: 150, left: '40%', top: '2%', duration: 1.6 }, 2.8)
-      .to('#sachet', { opacity: 0, yPercent: -30, duration: 1.2 }, 4.6)
-      .fromTo('#pourPhoto', { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 4.4)
+      .from('#sachet', { yPercent: -40, opacity: 0, duration: 1.2, ease: 'power3.out' })
+      // 1 · apertar: a pressão desce ao longo da saqueta
+      .fromTo('#press', { top: '0%', opacity: 0 }, { top: '70%', opacity: 1, duration: 2.2, ease: 'none' }, 1.2)
+      .to('#sachet', { keyframes: [...squeeze(0, .7), ...squeeze(0, .7), ...squeeze(0, .8)] }, 1.2)
+      .to('#press', { opacity: 0, duration: .4 }, 3.2)
+      // 2 · a abertura de baixo abre-se sozinha
+      .to('.s-bot', { rotate: 28, yPercent: 2, xPercent: -6, duration: .8, ease: 'back.out(2)' }, 3.3)
+      .to('.s-bot', { opacity: 0, yPercent: 14, duration: .8 }, 4.2)
+      // 3 · o gelo desliza para fora, por baixo
+      .to('#pourBar', { top: '62%', duration: 2, ease: 'power2.in' }, 3.6)
+      .to('#sachet', { yPercent: -60, opacity: 0, duration: 1.4 }, 5)
+      .to('#pourBar', { opacity: 0, duration: .6 }, 5.4)
+      // 4 · pronto a servir
+      .fromTo('#pourPhoto', { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 5.1)
       .to({}, { duration: .8 });
 
     // composição
@@ -215,6 +247,7 @@
     $$('#steps li').forEach(li => li.classList.add('on'));
     $('#pourPhoto').style.opacity = 1;
     $('#sachet').style.display = 'none';
+    $('#pourBar').style.display = 'none';
     // sem animações, a família é escolhida pelos nomes
     $('#famNames').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.id); });
   }

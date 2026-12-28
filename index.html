@@ -46,7 +46,7 @@
   </div>
   <div class="hero-visual" aria-live="polite">
     <p class="hero-name" id="heroName">Maracujá</p>
-    <div class="hero-cham" id="heroCham"></div>
+    <span class="cham-line hero-mark" id="heroMark" role="img" aria-label="Camaleão Kroma"></span>
   </div>
   <div class="hero-picker" id="heroPicker" role="group" aria-label="Escolhe o sabor"></div>
 </section>
@@ -61,51 +61,54 @@
     <div class="fam-stage">
       <div class="fam-names" id="famNames"></div>
       <div class="fam-cham" id="famCham"></div>
-      <div class="fam-pack" id="famPack"></div>
     </div>
     <div class="fam-bar"><span id="famBar"></span></div>
   </div>
 </section>
 
-<!-- 03 · Formatos -->
+<!-- 03 · Formatos: só a forma; ao passar o rato, aparece o gelo -->
 <section class="formatos" id="formatos">
   <div class="sec-head">
     <p class="eyebrow">Dois formatos, o mesmo sabor</p>
     <h2 class="reveal">Gelo grande <em>ou</em> cubos</h2>
   </div>
-  <div class="fmt-grid">
-    <article class="fmt">
-      <figure class="fmt-img img-reveal"><img src="assets/img/copo-morango.webp" alt="Barra de gelo Kroma de morango ao lado de um copo com gelo" loading="lazy"></figure>
-      <p class="tag">Formato 1</p>
-      <h3>Gelo grande</h3>
-      <p>Uma barra inteira de gelo com sabor, na saqueta Kroma de 180 g. Abre, deita no copo e serve.</p>
-    </article>
-    <article class="fmt">
-      <figure class="fmt-img img-reveal"><img src="assets/img/copo-limao.webp" alt="Copo de água com gás com cubos de gelo Kroma de limão" loading="lazy"></figure>
-      <p class="tag">Formato 2</p>
-      <h3>Cubos</h3>
-      <p>Os mesmos cinco sabores em cubos pequenos, para juntar a qualquer bebida.</p>
-    </article>
+  <div class="tiles">
+    <a class="tile t1" href="#copo">
+      <div class="tile-img">
+        <img class="def" data-src="saqueta" src="assets/img/saqueta-maracuja.webp" alt="Saqueta Kroma de gelo grande, 180 g" loading="lazy">
+        <img class="hov" data-src="barra" src="assets/img/barra-maracuja.webp" alt="" loading="lazy">
+      </div>
+      <div class="tile-txt"><h3>Gelo grande</h3><p>Uma barra inteira, na saqueta de 180 g</p></div>
+    </a>
+    <a class="tile t2" href="#contactos">
+      <div class="tile-img">
+        <img class="def" data-src="cubos" src="assets/img/cubos-maracuja.webp" alt="Cubos de gelo Kroma" loading="lazy">
+        <img class="hov" data-src="cubo" src="assets/img/cubo-maracuja.webp" alt="" loading="lazy">
+      </div>
+      <div class="tile-txt"><h3>Cubos</h3><p>Os mesmos sabores, em cubos pequenos</p></div>
+    </a>
   </div>
 </section>
 
-<!-- 04 · Da embalagem ao copo -->
+<!-- 04 · Da embalagem ao copo: apertar, o fundo abre e o gelo desce -->
 <section class="pour" id="copo">
   <div class="pour-pin" id="pourPin">
     <div class="pour-stage" id="stage">
-      <figure class="pour-photo" id="pourPhoto"><img src="assets/img/copo-maracuja.webp" alt="Copo com gelo Kroma de maracujá" id="pourImg"></figure>
+      <figure class="pour-photo" id="pourPhoto"><img src="assets/img/copo-maracuja.webp" alt="Copo com gelo Kroma de maracujá" id="pourImg" data-src="copo"></figure>
+      <img class="pour-bar" id="pourBar" src="assets/img/barra-maracuja.webp" alt="" aria-hidden="true" data-src="barra">
       <div class="sachet" id="sachet" aria-hidden="true">
-        <img class="s-body" src="assets/img/saqueta-maracuja.webp" alt="">
-        <img class="s-top" src="assets/img/saqueta-maracuja.webp" alt="">
+        <img class="s-body" src="assets/img/saqueta-maracuja.webp" alt="" data-src="saqueta">
+        <img class="s-bot" src="assets/img/saqueta-maracuja.webp" alt="" data-src="saqueta">
+        <span class="press" id="press"></span>
       </div>
     </div>
     <div class="pour-copy">
       <p class="eyebrow">Da embalagem para o copo</p>
-      <h2>Abre. Deita. <br><em>Serve.</em></h2>
+      <h2>Aperta. Abre. <br><em>Serve.</em></h2>
       <ol class="steps" id="steps">
-        <li><span>01</span>Abre a saqueta pelo picotado</li>
-        <li><span>02</span>Deixa o gelo deslizar</li>
-        <li><span>03</span>Deita-o no copo, de pé</li>
+        <li><span>01</span>Segura a saqueta sobre o copo e aperta</li>
+        <li><span>02</span>A abertura fácil, em baixo, abre-se sozinha</li>
+        <li><span>03</span>O gelo desliza direto para o copo</li>
         <li><span>04</span>Junta a bebida e serve</li>
       </ol>
       <div class="flavours" data-picker role="group" aria-label="Escolhe o sabor"></div>
@@ -165,7 +168,7 @@
 
 <!-- 08 · Negócio -->
 <section class="negocio">
-  <figure class="neg-img img-reveal"><img src="assets/img/copo-maca.webp" alt="Copo com cubos de gelo Kroma de maçã" loading="lazy"></figure>
+  <figure class="neg-img img-reveal"><img src="assets/img/copo-maracuja.webp" alt="Copo com gelo Kroma" loading="lazy" data-src="copo"></figure>
   <div class="neg-copy">
     <p class="eyebrow">Para cafés, bares e eventos</p>
     <h2 class="reveal">Kroma no teu <em>negócio</em></h2>
