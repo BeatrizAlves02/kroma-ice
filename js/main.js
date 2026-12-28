@@ -1,86 +1,106 @@
 /* ===========================================================
-   Kroma · Gelo com sabor — interações e animações (minimalista)
-   GSAP + ScrollTrigger (cdnjs). Sem GSAP, tudo fica visível.
+   Kroma · Gelo com sabor — o site é um camaleão
+   Escolher um sabor (em qualquer secção) muda a cor do site todo.
+   GSAP + ScrollTrigger (cdnjs). Sem GSAP, tudo continua a funcionar.
    =========================================================== */
 {
   const IMG = 'assets/img/';
+  // c = cor principal · deep = tom escuro · soft = fundo claro · on = texto por cima de c
   const SABORES = [
-    { id: 'maracuja', nome: 'Maracujá' },
-    { id: 'morango',  nome: 'Morango' },
-    { id: 'limao',    nome: 'Limão' },
-    { id: 'maca',     nome: 'Maçã' },
-    { id: 'coco',     nome: 'Água de coco' },
+    { id: 'maracuja', nome: 'Maracujá',     c: '#F2892B', deep: '#8E1B5A', soft: '#FCE8D4', on: '#2A0F24', desc: 'Tropical e intenso, entre o doce e o ácido.' },
+    { id: 'morango',  nome: 'Morango',      c: '#E0262F', deep: '#8C0F17', soft: '#FADEDF', on: '#FFF6F0', desc: 'Doce e fresco, com a cor mais viva da família.' },
+    { id: 'limao',    nome: 'Limão',        c: '#EFD21F', deep: '#6F7E0E', soft: '#FBF5CF', on: '#2A2608', desc: 'Cítrico e refrescante, para qualquer hora do dia.' },
+    { id: 'maca',     nome: 'Maçã',         c: '#74B83F', deep: '#2F6B1E', soft: '#E5F1D9', on: '#10240A', desc: 'Verde, fresca e leve.' },
+    { id: 'coco',     nome: 'Água de coco', c: '#4FA6E3', deep: '#0F4C8A', soft: '#DFEFFA', on: '#071B30', desc: 'Suave e natural, para quem gosta de leveza.' },
   ];
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const root = document.documentElement;
+  const byId = id => SABORES.find(s => s.id === id);
+  let current = 'maracuja';
 
-  /* ---------- cartões dos sabores ---------- */
-  const track = $('#track');
-  track.innerHTML = SABORES.map(s => `
-    <a class="card" href="#copo" data-id="${s.id}">
-      <div class="card-img">
-        <img src="${IMG}copo-${s.id}.webp" alt="Copo com gelo Kroma de ${s.nome.toLowerCase()}" loading="lazy">
-        <div class="alt"><img src="${IMG}saqueta-${s.id}.webp" alt="" loading="lazy"></div>
-      </div>
-      <h3>${s.nome}</h3>
-      <p>Gelo grande · Cubos</p>
-    </a>`).join('');
+  /* ---------- conteúdo gerado ---------- */
+  const chip = (s, i) => `<button type="button" data-id="${s.id}" style="--sw:${s.c}" aria-pressed="${i === 0}"><i></i>${s.nome}<span class="t"></span></button>`;
+  $('#heroPicker').innerHTML = SABORES.map(chip).join('');
+  $$('[data-picker]').forEach(el => el.innerHTML = SABORES.map(chip).join(''));
+  $('#heroCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="Camaleão Kroma cromado com ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('');
+  $('#famCham').innerHTML = SABORES.map((s, i) => `<img src="${IMG}camaleao-${s.id}.webp" alt="" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
+  $('#famPack').innerHTML = SABORES.map((s, i) => `<img src="${IMG}saqueta-${s.id}.webp" alt="Saqueta Kroma de ${s.nome.toLowerCase()}" class="${i ? '' : 'on'}" data-id="${s.id}" loading="lazy">`).join('');
+  $('#famNames').innerHTML = SABORES.map((s, i) => `<button type="button" data-id="${s.id}" class="${i ? '' : 'on'}">${s.nome}</button>`).join('') +
+    `<p class="fam-desc" id="famDesc">${SABORES[0].desc}</p>`;
 
-  // setas, teclado e barra de progresso
-  const step = () => track.querySelector('.card').offsetWidth + 24;
-  $('#prev').addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-  $('#next').addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
-  track.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') track.scrollBy({ left: step(), behavior: 'smooth' });
-    if (e.key === 'ArrowLeft') track.scrollBy({ left: -step(), behavior: 'smooth' });
+  /* ---------- o camaleão: trocar o sabor muda o site inteiro ---------- */
+  function setTheme(id) {
+    if (!byId(id)) return;
+    current = id;
+    const s = byId(id);
+    root.style.setProperty('--c', s.c);
+    root.style.setProperty('--deep', s.deep);
+    root.style.setProperty('--soft', s.soft);
+    root.style.setProperty('--on', s.on);
+    $('meta[name=theme-color]').setAttribute('content', s.c);
+    $('#heroName').textContent = s.nome;
+    $$('#heroCham img, #famCham img, #famPack img').forEach(img => img.classList.toggle('on', img.dataset.id === id));
+    $$('#famNames button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+    $('#famDesc').textContent = s.desc;
+    $('#famIdx').textContent = String(SABORES.indexOf(s) + 1).padStart(2, '0');
+    $('#famBar').style.width = `${(SABORES.indexOf(s) + 1) * 20}%`;
+    $$('#heroPicker button, [data-picker] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+    $$('#sachet img').forEach(img => img.src = `${IMG}saqueta-${id}.webp`);
+    $('#pourImg').src = `${IMG}copo-${id}.webp`;
+    $('#pourImg').alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}`;
+    drawSim();
+  }
+
+  /* ---------- início: o camaleão vai mudando sozinho ---------- */
+  const AUTO = 3800;
+  let auto = null, userPicked = false;
+  function startAuto() {
+    if (auto || userPicked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tick = () => {
+      const i = (SABORES.findIndex(s => s.id === current) + 1) % SABORES.length;
+      setTheme(SABORES[i].id); progress();
+    };
+    progress();
+    auto = setInterval(tick, AUTO);
+  }
+  function stopAuto() { clearInterval(auto); auto = null; $$('#heroPicker .t').forEach(t => { t.style.transition = 'none'; t.style.width = 0; }); }
+  function progress() {
+    $$('#heroPicker .t').forEach(t => { t.style.transition = 'none'; t.style.width = 0; });
+    const t = $(`#heroPicker button[data-id="${current}"] .t`);
+    if (!t) return;
+    t.offsetWidth; // reinicia a transição
+    t.style.transition = `width ${AUTO}ms linear`; t.style.width = '100%';
+  }
+  new IntersectionObserver(([e]) => e.isIntersecting ? startAuto() : stopAuto(), { threshold: .4 }).observe($('#hero'));
+
+  // qualquer botão de sabor (início, copo, simulador) muda o tema
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#heroPicker button, [data-picker] button');
+    if (!b) return;
+    if (b.closest('#heroPicker')) { userPicked = true; stopAuto(); }
+    setTheme(b.dataset.id);
   });
-  const bar = $('#progress');
-  const updateBar = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    const vis = track.clientWidth / track.scrollWidth;
-    bar.style.width = `${Math.max(vis, max ? vis + (1 - vis) * track.scrollLeft / max : 1) * 100}%`;
-  };
-  track.addEventListener('scroll', updateBar, { passive: true });
-  addEventListener('resize', updateBar);
-  updateBar();
-
-  // arrastar com o rato
-  let down = false, sx = 0, sl = 0, moved = false;
-  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; track.style.scrollSnapType = 'none'; });
-  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; track.scrollLeft = sl - dx; });
-  addEventListener('pointerup', () => { if (!down) return; down = false; track.style.scrollSnapType = ''; });
-  track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; return; }
-    const c = e.target.closest('.card'); if (c) setFlavor(c.dataset.id); });
 
   /* ---------- navegação ---------- */
   const nav = $('#nav'), burger = $('#burger');
   burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.classList.toggle('open')));
   $$('#menu a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); }));
+  const colored = [$('#hero'), $('#sabores')];
   let lastY = 0;
-  addEventListener('scroll', () => {
+  function onScroll() {
     const y = scrollY;
-    nav.classList.toggle('scrolled', y > 20);
-    nav.classList.toggle('hide', y > lastY && y > 400 && !nav.classList.contains('open'));
+    const over = colored.some(el => { const r = el.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    nav.classList.toggle('solid', !over || nav.classList.contains('open'));
+    nav.classList.toggle('hide', y > lastY && y > 500 && !nav.classList.contains('open'));
     lastY = y;
-  }, { passive: true });
-
-  /* ---------- sabor da secção "da embalagem ao copo" ---------- */
-  $('#flavours').innerHTML = SABORES.map((s, i) =>
-    `<button type="button" data-id="${s.id}" aria-pressed="${i === 0}">${s.nome}</button>`).join('');
-  function setFlavor(id) {
-    const s = SABORES.find(f => f.id === id);
-    $$('#sachet img').forEach(img => img.src = `${IMG}saqueta-${s.id}.webp`);
-    $('#pourImg').src = `${IMG}copo-${s.id}.webp`;
-    $('#pourImg').alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}`;
-    $$('#flavours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   }
-  $('#flavours').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFlavor(b.dataset.id); });
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   /* ---------- o tempo no copo (simulador) ----------
-     Por agora: tempo-<sabor>-0.webp é a mesma foto com o líquido sem cor;
-     o slider faz a transição até à foto original (20 min).
-     Quando houver fotos reais aos 0, 10 e 20 min, basta pô-las em
-     assets/img/tempo-<sabor>-0.webp / -10 / -20 e mudar FOTOS_REAIS para true. */
+     tempo-<sabor>-0.webp = mesma foto com o líquido ainda sem cor.
+     Com fotos reais aos 0, 10 e 20 min (tempo-<sabor>-0/-10/-20.webp),
+     muda FOTOS_REAIS para true. */
   const FOTOS_REAIS = false;
   const FRASES = [
     [0, 'Acabou de entrar no copo: a bebida ainda está quase transparente.'],
@@ -89,38 +109,31 @@
     [15, 'O sabor está cada vez mais intenso.'],
     [20, 'Quase sem gelo, e no ponto mais intenso de sabor.'],
   ];
-  const sim = { id: 'maracuja', t: 0 };
   const range = $('#simRange'), water = $('#simWater'), base = $('#simBase');
-  $('#simFlavours').innerHTML = SABORES.map((s, i) =>
-    `<button type="button" data-id="${s.id}" aria-pressed="${i === 0}">${s.nome}</button>`).join('');
+  let simT = 0;
   function drawSim() {
-    const s = SABORES.find(f => f.id === sim.id), t = sim.t;
+    const s = byId(current), t = simT;
     if (FOTOS_REAIS) {
-      const f = t < 5 ? 0 : t < 15 ? 10 : 20;
-      base.src = `${IMG}tempo-${s.id}-${f}.webp`; water.style.opacity = 0;
+      base.src = `${IMG}tempo-${s.id}-${t < 5 ? 0 : t < 15 ? 10 : 20}.webp`; water.style.opacity = 0;
     } else {
       base.src = `${IMG}copo-${s.id}.webp`;
-      water.src = `${IMG}tempo-${s.id}-0.webp`;   // mesma foto, com o líquido ainda sem cor
+      water.src = `${IMG}tempo-${s.id}-0.webp`;
       water.style.opacity = 1 - t / 20;
     }
     base.alt = `Copo com gelo Kroma de ${s.nome.toLowerCase()}, ${t} minutos depois`;
     $('#simMin').textContent = t;
     $('#simStatus').textContent = [...FRASES].reverse().find(([m]) => t >= m)[1];
+    range.style.setProperty('--p', `${t / 20 * 100}%`);
     range.setAttribute('aria-valuetext', `${t} minutos`);
-    $$('#simFlavours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
   }
-  range.addEventListener('input', () => { stopPlay(); sim.t = +range.value; drawSim(); });
-  $('#simFlavours').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sim.id = b.dataset.id; drawSim(); } });
   let timer = null;
-  function stopPlay() { clearInterval(timer); timer = null; $('#simPlay').textContent = 'Ver derreter'; }
+  const stopPlay = () => { clearInterval(timer); timer = null; $('#simPlay').textContent = 'Ver derreter'; };
+  range.addEventListener('input', () => { stopPlay(); simT = +range.value; drawSim(); });
   $('#simPlay').addEventListener('click', () => {
     if (timer) return stopPlay();
-    if (sim.t >= 20) sim.t = 0;
+    if (simT >= 20) simT = 0;
     $('#simPlay').textContent = 'Pausar';
-    timer = setInterval(() => {
-      sim.t = Math.min(20, sim.t + 1); range.value = sim.t; drawSim();
-      if (sim.t >= 20) stopPlay();
-    }, 220);
+    timer = setInterval(() => { simT = Math.min(20, simT + 1); range.value = simT; drawSim(); if (simT >= 20) stopPlay(); }, 220);
   });
   drawSim();
 
@@ -132,34 +145,47 @@
 
     // início
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .from('.hero-frame', { clipPath: 'inset(6% 6% 6% 6%)', duration: 1.6 })
-      .from('.hero-title .line span', { yPercent: 110, duration: 1.4, stagger: .12 }, .2)
-      .from('.hero-copy .reveal, .hero-foot', { y: 20, opacity: 0, duration: 1.2, stagger: .08 }, .6)
-      .from('.hero-sachet', { y: 80, rotate: -14, opacity: 0, duration: 1.8 }, .4)
-      .from('.hero-shadow', { scale: .4, opacity: 0, duration: 1.8 }, .4);
-    gsap.to('.hero-sachet', { y: -14, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 });
-    gsap.to('.hero-visual', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-copy', { yPercent: 18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-
-    // textos que aparecem com o scroll
-    $$('section:not(.hero) .reveal, section:not(.hero) .eyebrow').forEach(el => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 1.1, ease, scrollTrigger: { trigger: el, start: 'top 88%' } });
+      .from('.hero-title .l>span', { yPercent: 110, duration: 1.4, stagger: .14 }, .1)
+      .from('.hero-copy .eyebrow, .hero-sub, .hero-actions', { y: 24, opacity: 0, duration: 1.2, stagger: .08 }, .4)
+      .from('.hero-cham', { scale: .7, rotate: -10, opacity: 0, duration: 1.8 }, .2)
+      .from('.hero-name', { opacity: 0, scale: 1.2, duration: 2 }, .3)
+      .from('#heroPicker button', { y: 20, opacity: 0, stagger: .06, duration: .8 }, .8);
+    gsap.to('.hero-cham', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-name', { xPercent: -14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // o camaleão segue o rato
+    const cham = $('#heroCham');
+    $('#hero').addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      gsap.to(cham, { x: x * 30, y: y * 20, rotate: x * 4, duration: 1.2, ease: 'power3.out' });
     });
 
-    // imagens: abrem de baixo para cima e a foto assenta
+    // família: fixa no ecrã, cada parte do scroll é um sabor
+    const famST = ScrollTrigger.create({
+      trigger: '#famPin', start: 'top top', end: '+=400%', pin: true, anticipatePin: 1,
+      onUpdate: st => {
+        const i = Math.min(SABORES.length - 1, Math.floor(st.progress * SABORES.length));
+        if (SABORES[i].id !== current) setTheme(SABORES[i].id);
+      }
+    });
+    $('#famNames').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const i = SABORES.findIndex(s => s.id === b.dataset.id);
+      scrollTo({ top: famST.start + (famST.end - famST.start) * (i + .5) / SABORES.length, behavior: 'smooth' });
+    });
+
+    // textos e imagens
+    $$('section:not(.hero):not(.familia) .reveal, section:not(.hero):not(.familia) .eyebrow').forEach(el =>
+      gsap.from(el, { y: 30, opacity: 0, duration: 1.1, ease, scrollTrigger: { trigger: el, start: 'top 88%' } }));
     $$('.img-reveal').forEach(fig => {
-      const img = fig.querySelector('img, .cham-line');
-      gsap.timeline({ scrollTrigger: { trigger: fig, start: 'top 80%' } })
-        .from(fig, { clipPath: 'inset(100% 0 0 0)', duration: 1.4, ease: 'expo.inOut' })
+      const img = fig.querySelector('img');
+      gsap.timeline({ scrollTrigger: { trigger: fig, start: 'top 82%' } })
+        .from(fig, { clipPath: 'inset(100% 0 0 0 round 28px)', duration: 1.3, ease: 'expo.inOut' })
         .from(img, { scale: 1.25, duration: 1.8, ease: 'expo.out' }, .2);
-      if (img.tagName === 'IMG') gsap.fromTo(img, { yPercent: -10 }, { yPercent: 0, ease: 'none',
-        scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo(img, { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
+    gsap.from('.sobre-mark .cham-line', { clipPath: 'inset(0 100% 0 0)', duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.sobre-mark', start: 'top 75%' } });
 
-    // sabores: cartões entram em cascata
-    gsap.from('.card', { y: 60, opacity: 0, duration: 1.2, stagger: .08, ease, scrollTrigger: { trigger: track, start: 'top 85%' } });
-
-    // da embalagem ao copo (secção fixa enquanto se faz scroll)
+    // da embalagem ao copo
     const steps = $$('#steps li');
     const show = p => { const n = p < .25 ? 0 : p < .5 ? 1 : p < .72 ? 2 : 3; steps.forEach((li, i) => li.classList.toggle('on', i <= n)); };
     show(0);
@@ -174,21 +200,22 @@
       .fromTo('#pourPhoto', { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 4.4)
       .to({}, { duration: .8 });
 
-    // composição: números a contar
+    // composição
     $$('.num[data-to]').forEach(n => {
       const o = { v: 0 };
-      gsap.to(o, { v: +n.dataset.to, duration: 1.8, ease: 'power2.out', onUpdate: () => n.textContent = Math.round(o.v),
-        scrollTrigger: { trigger: n, start: 'top 88%' } });
+      gsap.to(o, { v: +n.dataset.to, duration: 1.8, ease: 'power2.out', onUpdate: () => n.textContent = Math.round(o.v), scrollTrigger: { trigger: n, start: 'top 88%' } });
     });
-    gsap.from('.c', { opacity: 0, y: 30, duration: 1, stagger: .1, ease, scrollTrigger: { trigger: '.comp-grid', start: 'top 85%' } });
-    gsap.from('.faq details', { opacity: 0, y: 20, duration: .9, stagger: .07, ease, scrollTrigger: { trigger: '.faq-list', start: 'top 85%' } });
-    gsap.from('.ct', { opacity: 0, y: 30, duration: 1, stagger: .08, ease, scrollTrigger: { trigger: '.ct-grid', start: 'top 88%' } });
-    gsap.from('.footer .wordmark', { yPercent: 40, opacity: 0, duration: 1.4, ease, scrollTrigger: { trigger: '.footer', start: 'top 85%' } });
+    gsap.from('.c', { y: 60, opacity: 0, duration: 1, stagger: .1, ease, scrollTrigger: { trigger: '.comp-grid', start: 'top 85%' } });
+    gsap.from('.faq details', { y: 20, opacity: 0, duration: .9, stagger: .07, ease, scrollTrigger: { trigger: '.faq-list', start: 'top 85%' } });
+    gsap.from('.ct', { y: 30, opacity: 0, duration: 1, stagger: .08, ease, scrollTrigger: { trigger: '.ct-grid', start: 'top 88%' } });
+    gsap.from('.footer > *', { y: 30, opacity: 0, duration: 1.1, stagger: .1, ease, scrollTrigger: { trigger: '.footer', start: 'top 85%' } });
 
     addEventListener('load', () => ScrollTrigger.refresh());
   } else {
     $$('#steps li').forEach(li => li.classList.add('on'));
     $('#pourPhoto').style.opacity = 1;
     $('#sachet').style.display = 'none';
+    // sem animações, a família é escolhida pelos nomes
+    $('#famNames').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.id); });
   }
 }
