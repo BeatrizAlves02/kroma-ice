@@ -110,7 +110,6 @@
     const y = scrollY;
     const over = colored.some(under);
     nav.classList.toggle('solid', !over || nav.classList.contains('open'));
-    nav.classList.toggle('dark', under($('#hero')) && !nav.classList.contains('open'));
     nav.classList.toggle('hide', y > lastY && y > 500 && !nav.classList.contains('open'));
     lastY = y;
   }
